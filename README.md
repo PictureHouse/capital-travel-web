@@ -1,0 +1,38 @@
+# 수도 퀴즈 / Capital City Quiz
+
+A capital-city quiz on a 3D globe. The current country is highlighted, an airplane sits at its
+capital, and after each answer the plane takes off and flies a great-circle route to the next
+capital while the globe turns to follow it.
+
+## Run
+
+```bash
+npm install
+npm run dev      # http://localhost:5173
+npm run build    # static output in dist/
+```
+
+## Language
+
+Korean for visitors in Korea, English for everyone else. The language is picked in this order:
+
+1. `?lang=ko` or `?lang=en` in the URL
+2. the language the visitor chose before with the toggle (saved in localStorage)
+3. country from an IP lookup (`api.country.is`, then `ipapi.co`): `KR` → Korean
+4. if the lookup fails: Korean when the time zone is `Asia/Seoul`
+
+Answers are accepted in Korean or English in either mode, with alternative spellings and small typos.
+
+## Structure
+
+| Path | Purpose |
+| --- | --- |
+| `src/data/countries.js` | 196 countries: EN/KO names, capitals, coordinates, accepted alternatives |
+| `src/globe.js` | Globe setup (globe.gl), country highlight, borders, flight animation, camera follow |
+| `src/plane.js` | Low-poly airplane model (three.js) |
+| `src/quiz.js` | Answer normalization and matching, hints, shuffling |
+| `src/i18n.js` | UI strings and language detection |
+| `src/main.js` | Quiz flow and UI |
+| `public/textures`, `public/data` | Earth textures (three-globe examples) and country polygons (world-atlas 1:50m) |
+
+The site name lives in `src/i18n.js` (`siteName`).

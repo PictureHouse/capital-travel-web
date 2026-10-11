@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌏</text></svg>" />
+    <title>Capital City Quiz</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="globe"></div>
+
+    <!-- Top bar -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-icon">✈</span>
+        <span class="brand-name" data-i18n="siteName">Capital City Quiz</span>
+      </div>
+      <div class="stats hidden" id="stats">
+        <div class="stat"><span class="stat-label" data-i18n="score">Score</span><span class="stat-value" id="score">0</span></div>
+        <div class="stat"><span class="stat-label">#</span><span class="stat-value" id="progress">0 / 0</span></div>
+        <div class="stat"><span class="stat-label" data-i18n="streak">Streak</span><span class="stat-value" id="streak">0</span></div>
+      </div>
+      <div class="top-actions">
+        <button class="ghost-btn hidden" id="quit-btn" data-i18n="quit">Quit</button>
+        <div class="lang-toggle" role="group" aria-label="Language">
+          <button data-lang="ko">한국어</button>
+          <button data-lang="en">EN</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Question + answer panel (bottom center) -->
+    <section class="quiz-panel hidden" id="quiz-panel">
+      <div class="question">
+        <span class="flag" id="flag"></span>
+        <div class="question-text">
+          <span class="question-label" id="question-label"></span>
+          <span class="country-name" id="country-name"></span>
+        </div>
+      </div>
+      <form class="answer-form" id="answer-form" autocomplete="off">
+        <input id="answer" type="text" spellcheck="false" autocapitalize="off" autocomplete="off" />
+        <button type="submit" class="primary-btn" id="submit-btn" data-i18n="submit">Enter</button>
+      </form>
+      <div class="panel-footer">
+        <div class="feedback" id="feedback" aria-live="polite"></div>
+        <div class="panel-actions">
+          <button class="ghost-btn" id="hint-btn" data-i18n="hint">Hint</button>
+          <button class="ghost-btn" id="skip-btn" data-i18n="skip">Skip</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Start screen -->
+    <section class="overlay hidden" id="start-screen">
+      <div class="card">
+        <div class="card-icon">🌏</div>
+        <h1 data-i18n="siteName">Capital City Quiz</h1>
+        <p class="tagline" data-i18n="tagline"></p>
+        <div class="option-group">
+          <div class="option-label" data-i18n="region">Region</div>
+          <div class="chips" id="region-chips"></div>
+        </div>
+        <div class="option-group">
+          <div class="option-label" data-i18n="count">Questions</div>
+          <div class="chips" id="count-chips"></div>
+        </div>
+        <button class="primary-btn big" id="start-btn" data-i18n="start">Start</button>
+        <p class="note" data-i18n="acceptBoth"></p>
+      </div>
+    </section>
+
+    <!-- Result screen -->
+    <section class="overlay hidden" id="result-screen">
+      <div class="card">
+        <div class="card-icon">🏁</div>
+        <h1 data-i18n="finishTitle">Quiz complete!</h1>
+        <p class="tagline" id="result-summary"></p>
+        <div class="missed hidden" id="missed-wrap">
+          <div class="option-label" data-i18n="missed">Missed</div>
+          <ul id="missed-list"></ul>
+        </div>
+        <button class="primary-btn big" id="again-btn" data-i18n="playAgain">Play again</button>
+      </div>
+    </section>
+
+    <!-- Loading -->
+    <div class="loading" id="loading">
+      <div class="spinner"></div>
+      <span id="loading-text">Loading…</span>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

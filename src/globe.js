@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { feature as topoFeature, mesh as topoMesh } from 'topojson-client';
 import { createPlane } from './plane.js';
 import { POLYGON_NAME_TO_ID } from './data/countries.js';
+import { splitAntimeridian } from './antimeridian.js';
 
 const DEG = Math.PI / 180;
 const HIGHLIGHT = '#ffd60a';
@@ -161,6 +162,11 @@ export class GlobeView {
     requestAnimationFrame(tick);
   }
 
+  /** Resolves after the globe has rendered pending layer changes (e.g. a new highlight). */
+  afterRender() {
+    return new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  }
+
   whenReady() {
     return new Promise((resolve) => this.globe.onGlobeReady(resolve));
   }
@@ -168,7 +174,7 @@ export class GlobeView {
   async loadCountries(url) {
     const topology = await (await fetch(url)).json();
     const countries = topology.objects.countries;
-    const { features } = topoFeature(topology, countries);
+    const features = topoFeature(topology, countries).features.map(splitAntimeridian);
     for (const f of features) {
       const key = POLYGON_NAME_TO_ID[f.properties.name] ?? f.id;
       if (!key) continue;
@@ -281,7 +287,7 @@ export class GlobeView {
 
     return new Promise((resolve) => {
       this.flight = {
-        start: performance.now(),
+        start: null, // set on the first animation frame
         duration,
         step: (t) => {
           const s = easeInOut(t);
@@ -327,6 +333,7 @@ export class GlobeView {
   update(now) {
     this.applyViewOffset();
     if (this.flight) {
+      if (this.flight.start === null) this.flight.start = now;
       const { start, duration, step, done } = this.flight;
       const t = Math.min(1, (now - start) / duration);
       const before = { ...this.planePos };

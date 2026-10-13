@@ -171,6 +171,7 @@ async function travelTo(country) {
   renderStats();
 
   view.setHighlight(country);
+  await view.afterRender(); // build the highlight geometry before the flight clock starts
   await view.flyTo(country);
   if (current() !== country || state.phase !== 'flying') return; // quiz was quit mid-flight
 

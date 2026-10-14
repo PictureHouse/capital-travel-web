@@ -42,9 +42,15 @@ button {
   display: none !important;
 }
 
+/* Covers only the visible area: with the mobile keyboard up, the canvas ends at
+   the keyboard and follows iOS panning, so the globe stays between the top bar
+   and the quiz panel instead of being centered on the hidden full window. */
 #globe {
   position: fixed;
-  inset: 0;
+  top: var(--vv-top, 0px);
+  bottom: var(--vv-bottom, 0px);
+  left: 0;
+  right: 0;
 }
 
 /* ── Top bar ─────────────────────────────────────────────────────────── */

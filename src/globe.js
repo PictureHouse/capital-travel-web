@@ -154,7 +154,7 @@ export class GlobeView {
     this.globe.scene().add(plane, shadow);
 
     this.resize();
-    window.addEventListener('resize', () => this.resize());
+    new ResizeObserver(() => this.resize()).observe(container); // window resize misses keyboard changes
 
     const tick = (now) => {
       this.update(now);

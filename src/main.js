@@ -136,8 +136,11 @@ function syncViewport() {
 function syncInsets() {
   const visible = !el.panel.classList.contains('hidden');
   const keyboardOpen = document.body.classList.contains('keyboard-open');
-  const top = visible && keyboardOpen ? el.topbar.getBoundingClientRect().bottom : 0;
-  const bottom = visible ? window.innerHeight - el.panel.getBoundingClientRect().top : 0;
+  // Measured against the globe's own box, so the numbers are in canvas pixels
+  // however the browser reports coordinates while the page is panned.
+  const globe = view.container.getBoundingClientRect();
+  const top = visible && keyboardOpen ? Math.max(0, el.topbar.getBoundingClientRect().bottom - globe.top) : 0;
+  const bottom = visible ? Math.max(0, globe.bottom - el.panel.getBoundingClientRect().top) : 0;
   view.setInsets(top, bottom);
 }
 

@@ -93,7 +93,8 @@ export class GlobeView {
     this.heading = new THREE.Vector3();
     this.flight = null;
     this.trails = [];
-    this.bottomInset = 0; // px of screen covered by the quiz panel
+    this.topInset = 0; // px of screen covered by the top bar (counted only while the keyboard is up)
+    this.bottomInset = 0; // px of screen covered by the quiz panel (and the mobile keyboard)
     this.viewOffset = 0;
     this.appliedView = '';
 
@@ -209,13 +210,14 @@ export class GlobeView {
     this.appliedView = '';
   }
 
-  /** Shift the rendered globe up so the focused point sits above the bottom quiz panel. */
-  setBottomInset(px) {
-    this.bottomInset = px;
+  /** Shift the rendered globe so the focused point sits in the middle of the uncovered area. */
+  setInsets(top, bottom) {
+    this.topInset = top;
+    this.bottomInset = bottom;
   }
 
   applyViewOffset() {
-    this.viewOffset += (this.bottomInset / 2 - this.viewOffset) * 0.08;
+    this.viewOffset += ((this.bottomInset - this.topInset) / 2 - this.viewOffset) * 0.08;
     const w = this.container.clientWidth;
     const h = this.container.clientHeight;
     const y = Math.round(this.viewOffset);
@@ -318,7 +320,8 @@ export class GlobeView {
 
   clearTrails() {
     this.trails = [];
-    this.bottomInset = 0; // px of screen covered by the quiz panel
+    this.topInset = 0;
+    this.bottomInset = 0;
     this.viewOffset = 0;
     this.appliedView = '';
     this.globe.pathsData([]);

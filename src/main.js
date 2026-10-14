@@ -8,6 +8,7 @@ const $ = (id) => document.getElementById(id);
 const el = {
   loading: $('loading'),
   loadingText: $('loading-text'),
+  topbar: document.querySelector('.topbar'),
   stats: $('stats'),
   score: $('score'),
   progress: $('progress'),
@@ -67,6 +68,7 @@ function applyLanguage(lang) {
     btn.classList.toggle('active', btn.dataset.lang === lang);
   });
   el.input.placeholder = s.placeholder;
+  el.quitBtn.setAttribute('aria-label', s.quit);
   el.loadingText.textContent = s.loading;
   renderChips();
   renderQuestion();
@@ -114,11 +116,45 @@ function renderChips() {
   );
 }
 
-function syncBottomInset() {
-  const visible = !el.panel.classList.contains('hidden');
-  view.setBottomInset(visible ? window.innerHeight - el.panel.getBoundingClientRect().top : 0);
+// ── Screen layout / mobile keyboard ────────────────────────────────────
+// On phones the on-screen keyboard shrinks only the visual viewport, while fixed
+// elements stay laid out against the full window (and iOS may pan the page to
+// reveal the input). Expose the visible area to CSS so the top bar stays on
+// screen and the quiz panel sits right above the keyboard.
+function syncViewport() {
+  const vv = window.visualViewport;
+  const zoomed = vv && Math.abs(vv.scale - 1) > 0.01;
+  const top = vv && !zoomed ? vv.offsetTop : 0;
+  const bottom = vv && !zoomed ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0;
+  document.documentElement.style.setProperty('--vv-top', `${top}px`);
+  document.documentElement.style.setProperty('--vv-bottom', `${bottom}px`);
+  document.body.classList.toggle('keyboard-open', bottom > 80);
+  syncInsets();
 }
-window.addEventListener('resize', syncBottomInset);
+
+/** Tell the globe which parts of the screen are covered so it centers the country in the rest. */
+function syncInsets() {
+  const visible = !el.panel.classList.contains('hidden');
+  const keyboardOpen = document.body.classList.contains('keyboard-open');
+  const top = visible && keyboardOpen ? el.topbar.getBoundingClientRect().bottom : 0;
+  const bottom = visible ? window.innerHeight - el.panel.getBoundingClientRect().top : 0;
+  view.setInsets(top, bottom);
+}
+
+window.addEventListener('resize', syncViewport);
+window.visualViewport?.addEventListener('resize', syncViewport);
+window.visualViewport?.addEventListener('scroll', syncViewport);
+new ResizeObserver(syncInsets).observe(el.panel);
+
+// Keep the answer box focused for the whole quiz so the mobile keyboard never
+// closes between questions: taps on buttons or the globe must not steal focus
+// (iOS only reopens the keyboard for a focus() made inside a tap).
+document.addEventListener('mousedown', (e) => {
+  if (!el.panel.classList.contains('hidden') && e.target !== el.input) e.preventDefault();
+});
+el.panel.addEventListener('click', (e) => {
+  if (state.phase !== 'idle' && state.phase !== 'done' && !e.target.closest('button')) el.input.focus();
+});
 
 function showStartScreen() {
   state.phase = 'idle';
@@ -132,7 +168,8 @@ function showStartScreen() {
   view.showCapitalPulse(null);
   view.globe.controls().autoRotate = true;
   view.globe.controls().autoRotateSpeed = 0.35;
-  syncBottomInset();
+  el.input.blur();
+  syncInsets();
   el.startBtn.focus();
 }
 
@@ -153,7 +190,10 @@ async function startQuiz() {
   document.body.classList.add('playing');
   view.globe.controls().autoRotate = false;
   view.clearTrails();
-  syncBottomInset();
+  // Focus now, while still inside the tap on Start: mobile browsers only open the
+  // keyboard for a focus() made during a user gesture, and it stays open from here.
+  el.input.focus();
+  syncInsets();
 
   await travelTo(current());
 }
@@ -183,8 +223,9 @@ async function travelTo(country) {
   el.input.focus();
 }
 
+// The text box itself is never disabled: disabling it would blur it and close the
+// mobile keyboard. Typing ahead during a flight is fine; it can be submitted on landing.
 function setInputEnabled(enabled) {
-  el.input.disabled = !enabled;
   el.submitBtn.disabled = !enabled;
   el.skipBtn.disabled = !enabled;
   el.hintBtn.disabled = !enabled || state.hintLevel >= 2;
@@ -281,9 +322,10 @@ function next() {
 function finish() {
   state.phase = 'done';
   view.showCapitalPulse(null);
+  el.input.blur();
   el.panel.classList.add('hidden');
   el.resultScreen.classList.remove('hidden');
-  syncBottomInset();
+  syncInsets();
   renderResults();
   el.againBtn.focus();
 }
@@ -319,6 +361,7 @@ el.quitBtn.addEventListener('click', showStartScreen);
 // ── Boot ────────────────────────────────────────────────────────────────
 const view = new GlobeView($('globe'));
 applyLanguage(state.lang);
+syncViewport();
 
 const countryPromise = lookupCountryCode();
 

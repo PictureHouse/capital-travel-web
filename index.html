@@ -28,7 +28,7 @@
         <div class="stat"><span class="stat-label" data-i18n="streak">Streak</span><span class="stat-value" id="streak">0</span></div>
       </div>
       <div class="top-actions">
-        <button class="ghost-btn hidden" id="quit-btn" data-i18n="quit">Quit</button>
+        <button class="ghost-btn hidden" id="quit-btn"><span class="quit-icon" aria-hidden="true">✕</span><span class="quit-label" data-i18n="quit">Quit</span></button>
         <div class="lang-toggle" role="group" aria-label="Language">
           <button data-lang="ko">한국어</button>
           <button data-lang="en">EN</button>
@@ -46,7 +46,7 @@
         </div>
       </div>
       <form class="answer-form" id="answer-form" autocomplete="off">
-        <input id="answer" type="text" spellcheck="false" autocapitalize="off" autocomplete="off" />
+        <input id="answer" type="text" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" enterkeyhint="go" />
         <button type="submit" class="primary-btn" id="submit-btn" data-i18n="submit">Enter</button>
       </form>
       <div class="panel-footer">

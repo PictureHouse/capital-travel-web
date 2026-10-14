@@ -50,7 +50,7 @@ button {
 /* ── Top bar ─────────────────────────────────────────────────────────── */
 .topbar {
   position: fixed;
-  top: 0;
+  top: var(--vv-top, 0px); /* follows the visible area when the mobile keyboard pans the page */
   left: 0;
   right: 0;
   display: flex;
@@ -202,7 +202,7 @@ button {
 .quiz-panel {
   position: fixed;
   left: 50%;
-  bottom: max(24px, env(safe-area-inset-bottom));
+  bottom: calc(var(--vv-bottom, 0px) + max(24px, env(safe-area-inset-bottom)));
   transform: translateX(-50%);
   width: min(560px, calc(100vw - 32px));
   padding: 16px;
@@ -337,6 +337,10 @@ button {
 .feedback.hint {
   color: var(--accent);
   letter-spacing: 0.04em;
+}
+
+.quit-icon {
+  display: none;
 }
 
 .panel-actions {
@@ -506,41 +510,137 @@ button {
 }
 
 /* ── Small screens ───────────────────────────────────────────────────── */
-@media (max-width: 720px) {
+/* Phones: the on-screen keyboard takes about half the screen, so during a quiz
+   the top bar is a single row and the panel is compact and docked right above
+   the keyboard, leaving the strip in between for the globe. */
+@media (max-width: 720px), (max-height: 500px) {
   .topbar {
-    flex-wrap: wrap;
-    padding-left: 16px;
-    padding-right: 16px;
+    gap: 8px;
+    padding: max(10px, env(safe-area-inset-top)) 12px 10px;
   }
 
   .brand-name {
     font-size: 16px;
   }
 
+  body.playing .brand {
+    display: none;
+  }
+
   .stats {
-    order: 3;
-    width: 100%;
+    flex: 1;
+    min-width: 0;
     justify-content: space-around;
+    gap: 0;
+    padding: 4px;
   }
 
   .stat {
-    padding: 2px 8px;
+    gap: 4px;
+    padding: 2px 6px;
+    white-space: nowrap;
   }
 
-  body.playing .brand-name {
+  .stat-label {
+    font-size: 11px;
+  }
+
+  .stat-value {
+    font-size: 14px;
+  }
+
+  .lang-toggle button {
+    padding: 5px 9px;
+    font-size: 12px;
+  }
+
+  #quit-btn {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    font-size: 14px;
+  }
+
+  #quit-btn .quit-icon {
+    display: inline;
+  }
+
+  #quit-btn .quit-label {
     display: none;
   }
 
   .quiz-panel {
-    bottom: max(16px, env(safe-area-inset-bottom));
-    padding: 14px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'question actions'
+      'form form'
+      'feedback feedback';
+    column-gap: 8px;
+    width: min(560px, calc(100vw - 16px));
+    bottom: calc(var(--vv-bottom, 0px) + max(8px, env(safe-area-inset-bottom)));
+    padding: 10px;
+    border-radius: 18px;
   }
 
-  .country-name {
-    font-size: 20px;
+  body.keyboard-open .quiz-panel {
+    bottom: calc(var(--vv-bottom, 0px) + 6px);
+  }
+
+  .question {
+    grid-area: question;
+    gap: 10px;
+    min-height: 0;
+    margin-bottom: 8px;
   }
 
   .flag {
-    font-size: 34px;
+    font-size: 28px;
+  }
+
+  .question-label {
+    font-size: 11px;
+  }
+
+  .country-name {
+    font-size: 18px;
+    line-height: 1.15;
+  }
+
+  .answer-form {
+    grid-area: form;
+  }
+
+  .answer-form input,
+  .answer-form .primary-btn {
+    height: 46px;
+  }
+
+  .answer-form input {
+    font-size: 17px; /* 16px+ keeps iOS from zooming in on focus */
+  }
+
+  .panel-footer {
+    display: contents;
+  }
+
+  .panel-actions {
+    grid-area: actions;
+    align-self: center;
+    margin-bottom: 8px;
+  }
+
+  .panel-actions .ghost-btn {
+    padding: 6px 11px;
+  }
+
+  .feedback {
+    grid-area: feedback;
+    margin-top: 6px;
+    min-height: 18px;
+    font-size: 13px;
+    line-height: 18px;
   }
 }

@@ -45,7 +45,7 @@ Answers are accepted in Korean or English in either mode, with alternative spell
 | `src/quiz.js` | Answer normalization and matching, hints, shuffling, travel typing progress, distances and routes |
 | `src/i18n.js` | UI strings and language detection |
 | `src/main.js` | Home/setup screens, travel and quiz flow, UI |
-| `public/favicon.svg`, `public/apple-touch-icon.png` | Site icon (also used as the logo in the top bar) |
+| `public/favicon.svg`, `public/favicon.ico`, `public/apple-touch-icon.png` | Site icon (the SVG is also the logo in the top bar; the ICO is the fallback for browsers without SVG favicons) |
 | `public/textures`, `public/data` | Earth textures (three-globe examples) and country polygons (world-atlas 1:50m) |
 
 The site name lives in `src/i18n.js` (`siteName`).

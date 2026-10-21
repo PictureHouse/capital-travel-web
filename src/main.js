@@ -1,6 +1,6 @@
 import { COUNTRIES, CONTINENTS } from './data/countries.js';
 import { STRINGS, lookupCountryCode, resolveLanguage, guessLanguageOffline, saveLanguage } from './i18n.js';
-import { checkAnswer, makeHint, shuffle, flagEmoji } from './quiz.js';
+import { checkAnswer, makeHint, shuffle, flagEmoji, typedProgress, distanceKm, nearestRoute } from './quiz.js';
 import { GlobeView } from './globe.js';
 
 const $ = (id) => document.getElementById(id);
@@ -13,6 +13,7 @@ const el = {
   score: $('score'),
   progress: $('progress'),
   streak: $('streak'),
+  distance: $('distance'),
   quitBtn: $('quit-btn'),
   panel: $('quiz-panel'),
   flag: $('flag'),
@@ -24,29 +25,49 @@ const el = {
   feedback: $('feedback'),
   hintBtn: $('hint-btn'),
   skipBtn: $('skip-btn'),
-  startScreen: $('start-screen'),
+  homeScreen: $('home-screen'),
+  modeCards: [...document.querySelectorAll('.mode-card')],
+  setupScreen: $('setup-screen'),
+  setupIcon: $('setup-icon'),
+  setupTitle: $('setup-title'),
+  setupDesc: $('setup-desc'),
+  setupNote: $('setup-note'),
+  backBtn: $('back-btn'),
   regionChips: $('region-chips'),
+  countLabel: $('count-label'),
   countChips: $('count-chips'),
+  routeChips: $('route-chips'),
   startBtn: $('start-btn'),
   resultScreen: $('result-screen'),
+  resultIcon: $('result-icon'),
+  resultTitle: $('result-title'),
   resultSummary: $('result-summary'),
   missedWrap: $('missed-wrap'),
+  listLabel: $('list-label'),
   missedList: $('missed-list'),
   againBtn: $('again-btn'),
+  homeBtn: $('home-btn'),
 };
 
 const COUNT_OPTIONS = [10, 20, 'all'];
+const ROUTE_OPTIONS = ['random', 'nearest'];
+const MODE_ICONS = { travel: '🧳', quiz: '🎯' };
 
 const state = {
   lang: guessLanguageOffline(),
-  region: 'ALL',
-  count: 10,
+  mode: 'travel', // 'travel' | 'quiz'
+  screen: 'home', // 'home' | 'setup' | 'game'
+  options: {
+    travel: { region: 'ALL', count: 10, route: 'random' },
+    quiz: { region: 'ALL', count: 10 },
+  },
   queue: [],
   index: 0,
   score: 0,
   streak: 0,
   hintLevel: 0,
   missed: [],
+  km: 0,
   // 'idle' | 'playing' | 'answered' | 'flying' | 'done'
   phase: 'idle',
   feedback: null, // () => [text, className] so it can be re-rendered on language change
@@ -54,6 +75,8 @@ const state = {
 
 const t = () => STRINGS[state.lang];
 const current = () => state.queue[state.index];
+const opts = () => state.options[state.mode];
+const isTravel = () => state.mode === 'travel';
 
 // ── Language ────────────────────────────────────────────────────────────
 function applyLanguage(lang) {
@@ -67,11 +90,11 @@ function applyLanguage(lang) {
   document.querySelectorAll('.lang-toggle button').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.lang === lang);
   });
-  el.input.placeholder = s.placeholder;
   el.quitBtn.setAttribute('aria-label', s.quit);
   el.loadingText.textContent = s.loading;
-  renderChips();
+  renderSetup();
   renderQuestion();
+  renderStats();
   renderFeedback();
   if (state.phase === 'done') renderResults();
 }
@@ -83,37 +106,41 @@ document.querySelectorAll('.lang-toggle button').forEach((btn) => {
   });
 });
 
-// ── Start screen ────────────────────────────────────────────────────────
+// ── Home / setup screens ────────────────────────────────────────────────
 function poolFor(region) {
   return region === 'ALL' ? COUNTRIES : COUNTRIES.filter((c) => c.cont === region);
 }
 
-function renderChips() {
+function makeChips(container, values, selected, label, onPick) {
+  container.replaceChildren(
+    ...values.map((value) => {
+      const chip = document.createElement('button');
+      chip.className = 'chip' + (selected === value ? ' active' : '');
+      chip.setAttribute('aria-pressed', String(selected === value));
+      chip.innerHTML = label(value);
+      chip.addEventListener('click', () => {
+        onPick(value);
+        renderSetup();
+      });
+      return chip;
+    }),
+  );
+}
+
+function renderSetup() {
   const s = t();
-  el.regionChips.replaceChildren(
-    ...CONTINENTS.map((code) => {
-      const chip = document.createElement('button');
-      chip.className = 'chip' + (state.region === code ? ' active' : '');
-      chip.innerHTML = `${s.continents[code]}<small>${poolFor(code).length}</small>`;
-      chip.addEventListener('click', () => {
-        state.region = code;
-        renderChips();
-      });
-      return chip;
-    }),
-  );
-  el.countChips.replaceChildren(
-    ...COUNT_OPTIONS.map((n) => {
-      const chip = document.createElement('button');
-      chip.className = 'chip' + (state.count === n ? ' active' : '');
-      chip.textContent = n === 'all' ? s.all : String(n);
-      chip.addEventListener('click', () => {
-        state.count = n;
-        renderChips();
-      });
-      return chip;
-    }),
-  );
+  const o = opts();
+  document.body.dataset.mode = state.mode;
+  el.input.placeholder = isTravel() ? s.travelPlaceholder : s.placeholder;
+  el.setupIcon.textContent = MODE_ICONS[state.mode];
+  el.setupTitle.textContent = isTravel() ? s.travelMode : s.quizMode;
+  el.setupDesc.textContent = isTravel() ? s.travelDesc : s.quizDesc;
+  el.setupNote.textContent = isTravel() ? s.travelNote : s.acceptBoth;
+  el.countLabel.textContent = isTravel() ? s.cities : s.count;
+  el.startBtn.textContent = isTravel() ? s.startTravel : s.startQuiz;
+  makeChips(el.regionChips, CONTINENTS, o.region, (code) => `${s.continents[code]}<small>${poolFor(code).length}</small>`, (v) => (o.region = v));
+  makeChips(el.countChips, COUNT_OPTIONS, o.count, (n) => (n === 'all' ? s.all : String(n)), (v) => (o.count = v));
+  if (isTravel()) makeChips(el.routeChips, ROUTE_OPTIONS, o.route, (r) => s.routes[r], (v) => (o.route = v));
 }
 
 // ── Screen layout / mobile keyboard ────────────────────────────────────
@@ -159,9 +186,12 @@ el.panel.addEventListener('click', (e) => {
   if (state.phase !== 'idle' && state.phase !== 'done' && !e.target.closest('button')) el.input.focus();
 });
 
-function showStartScreen() {
+/** Back to an idle globe (no game running) with one overlay showing. */
+function showScreen(screen) {
+  state.screen = screen;
   state.phase = 'idle';
-  el.startScreen.classList.remove('hidden');
+  el.homeScreen.classList.toggle('hidden', screen !== 'home');
+  el.setupScreen.classList.toggle('hidden', screen !== 'setup');
   el.resultScreen.classList.add('hidden');
   el.panel.classList.add('hidden');
   el.stats.classList.add('hidden');
@@ -173,19 +203,40 @@ function showStartScreen() {
   view.globe.controls().autoRotateSpeed = 0.35;
   el.input.blur();
   syncInsets();
+}
+
+function showHome() {
+  showScreen('home');
+  el.modeCards.find((card) => card.dataset.mode === state.mode)?.focus();
+}
+
+function showSetup(mode = state.mode) {
+  state.mode = mode;
+  renderSetup();
+  showScreen('setup');
   el.startBtn.focus();
 }
 
 // ── Quiz flow ───────────────────────────────────────────────────────────
-async function startQuiz() {
-  const pool = shuffle(poolFor(state.region));
-  state.queue = state.count === 'all' ? pool : pool.slice(0, state.count);
+async function startGame() {
+  const o = opts();
+  // A nearest-first trip departs from wherever the plane is parked, so that city isn't a stop.
+  const pool =
+    isTravel() && o.route === 'nearest'
+      ? nearestRoute(
+          poolFor(o.region).filter((c) => distanceKm(view.planePos, c) > 1),
+          view.planePos,
+        )
+      : shuffle(poolFor(o.region));
+  state.queue = o.count === 'all' ? pool : pool.slice(0, o.count);
   state.index = 0;
   state.score = 0;
   state.streak = 0;
   state.missed = [];
+  state.km = 0;
+  state.screen = 'game';
 
-  el.startScreen.classList.add('hidden');
+  el.setupScreen.classList.add('hidden');
   el.resultScreen.classList.add('hidden');
   el.panel.classList.remove('hidden');
   el.stats.classList.remove('hidden');
@@ -205,7 +256,7 @@ async function startQuiz() {
 async function travelTo(country) {
   state.phase = 'flying';
   state.hintLevel = 0;
-  setFeedback(() => [t().flying, '']);
+  setFeedback(() => [isTravel() ? t().travelFlying : t().flying, '']);
   el.panel.classList.add('flying');
   el.input.value = '';
   el.input.className = '';
@@ -213,17 +264,21 @@ async function travelTo(country) {
   renderQuestion();
   renderStats();
 
+  const leg = distanceKm(view.planePos, country);
   view.setHighlight(country);
   await view.afterRender(); // build the highlight geometry before the flight clock starts
   await view.flyTo(country);
   if (current() !== country || state.phase !== 'flying') return; // quiz was quit mid-flight
 
+  state.km += leg;
+  renderStats();
   view.showCapitalPulse(country);
   el.panel.classList.remove('flying');
   state.phase = 'playing';
-  setFeedback(null);
+  setFeedback(isTravel() ? () => [t().arrived(country.capital[state.lang]), ''] : null);
   setInputEnabled(true);
   el.input.focus();
+  if (isTravel()) checkTyping(); // the name may have been typed during the flight
 }
 
 // The text box itself is never disabled: disabling it would blur it and close the
@@ -238,14 +293,75 @@ function renderQuestion() {
   const country = current();
   if (!country || state.phase === 'idle') return;
   el.flag.textContent = flagEmoji(country.iso2);
-  el.questionLabel.textContent = t().questionLabel;
-  el.countryName.textContent = country.name[state.lang] + (state.lang === 'en' ? '?' : '');
+  if (isTravel()) {
+    // The city to type, one span per character so typed progress can be shown,
+    // with its name in the other language next to it.
+    const other = state.lang === 'ko' ? 'en' : 'ko';
+    el.questionLabel.textContent = t().travelLabel(country.name[state.lang]);
+    el.countryName.replaceChildren(spellOut(country.capital[state.lang], 'target'), spellOut(country.capital[other], 'target alt'));
+    renderTyping();
+  } else {
+    el.questionLabel.textContent = t().questionLabel;
+    el.countryName.textContent = country.name[state.lang] + (state.lang === 'en' ? '?' : '');
+  }
+}
+
+function spellOut(text, className) {
+  const wrap = document.createElement('span');
+  wrap.className = className;
+  wrap.dataset.text = text;
+  wrap.append(
+    ...[...text].map((ch) => {
+      const span = document.createElement('span');
+      span.textContent = ch;
+      return span;
+    }),
+  );
+  return wrap;
 }
 
 function renderStats() {
   el.score.textContent = state.score;
   el.progress.textContent = t().progress(Math.min(state.index + 1, state.queue.length), state.queue.length);
   el.streak.textContent = state.streak;
+  el.distance.textContent = t().km(Math.round(state.km));
+}
+
+// ── Travel mode typing ──────────────────────────────────────────────────
+/** Color the letters typed so far and flag input that has gone off the name. */
+function renderTyping() {
+  const targets = [...el.countryName.querySelectorAll('.target')];
+  if (!targets.length) return;
+  const value = el.input.value;
+  const progress = targets.map((node) => typedProgress(value, node.dataset.text));
+  // Follow whichever name (Korean or English) the typing matches best.
+  const best = progress.reduce((b, p, i) => (p.covered > progress[b].covered ? i : b), 0);
+  targets.forEach((node, i) => {
+    const covered = i === best ? progress[i].covered : 0;
+    [...node.children].forEach((span, j) => {
+      span.classList.toggle('done', j < covered);
+      span.classList.toggle('next', j === covered && i === best && value.trim() !== '');
+    });
+  });
+  // A trailing Hangul syllable or jamo may still be mid-composition (서 → 서우 → 서울).
+  const { extra } = progress[best];
+  const composing = extra === 1 && /[가-힣ㄱ-ㆎ]$/.test(value.trim());
+  el.input.classList.toggle('off', extra > 0 && !composing);
+}
+
+function checkTyping() {
+  renderTyping();
+  if (state.phase === 'playing' && checkAnswer(el.input.value, current()) === 'exact') arrive();
+}
+
+function arrive() {
+  state.phase = 'answered';
+  state.score++;
+  el.input.className = 'good';
+  const last = state.index + 1 >= state.queue.length;
+  setFeedback(() => [last ? t().typedLast : t().typed, 'good']);
+  setInputEnabled(false);
+  setTimeout(next, 700);
 }
 
 function setFeedback(fn) {
@@ -263,12 +379,16 @@ function submitAnswer() {
   if (state.phase !== 'playing') return;
   const country = current();
   const result = checkAnswer(el.input.value, country);
+  if (isTravel() && result === 'exact') {
+    arrive();
+    return;
+  }
 
-  if (!result) {
+  if (!result || isTravel()) {
     if (!el.input.value.trim()) return;
     state.streak = 0;
     renderStats();
-    setFeedback(() => [t().wrong, 'bad']);
+    setFeedback(() => [isTravel() ? t().mistyped : t().wrong, 'bad']);
     el.input.classList.remove('bad');
     void el.input.offsetWidth; // restart shake animation
     el.input.classList.add('bad');
@@ -294,11 +414,18 @@ function skipQuestion() {
   const country = current();
   state.phase = 'answered';
   state.streak = 0;
+  setInputEnabled(false);
+  if (isTravel()) {
+    el.input.value = '';
+    renderTyping();
+    setFeedback(() => [t().travelSkipped, '']);
+    setTimeout(next, 500);
+    return;
+  }
   state.missed.push(country);
   renderStats();
   el.input.value = country.capital[state.lang];
   setFeedback(() => [t().skipped(country.capital[state.lang]), 'bad']);
-  setInputEnabled(false);
   setTimeout(next, 1700);
 }
 
@@ -328,6 +455,7 @@ function finish() {
   el.input.blur();
   el.panel.classList.add('hidden');
   el.resultScreen.classList.remove('hidden');
+  el.resultIcon.textContent = isTravel() ? '🗺️' : '🏁';
   syncInsets();
   renderResults();
   el.againBtn.focus();
@@ -335,10 +463,15 @@ function finish() {
 
 function renderResults() {
   const s = t();
-  el.resultSummary.textContent = s.finishSummary(state.score, state.queue.length);
-  el.missedWrap.classList.toggle('hidden', state.missed.length === 0);
+  const list = isTravel() ? state.queue : state.missed;
+  el.resultTitle.textContent = isTravel() ? s.travelTitle : s.finishTitle;
+  el.resultSummary.textContent = isTravel()
+    ? s.travelSummary(state.queue.length, s.km(Math.round(state.km)))
+    : s.finishSummary(state.score, state.queue.length);
+  el.listLabel.textContent = isTravel() ? s.visited : s.missed;
+  el.missedWrap.classList.toggle('hidden', list.length === 0);
   el.missedList.replaceChildren(
-    ...state.missed.map((c) => {
+    ...list.map((c) => {
       const li = document.createElement('li');
       const name = document.createElement('span');
       name.textContent = `${flagEmoji(c.iso2)} ${c.name[state.lang]}`;
@@ -354,12 +487,27 @@ el.form.addEventListener('submit', (e) => {
   e.preventDefault();
   submitAnswer();
 });
-el.input.addEventListener('input', () => el.input.classList.remove('bad'));
+el.input.addEventListener('input', (e) => {
+  el.input.classList.remove('bad');
+  if (!isTravel()) return;
+  // Wait for an IME composition (Korean) to finish before accepting the name.
+  if (e.isComposing) renderTyping();
+  else checkTyping();
+});
+el.input.addEventListener('compositionend', () => {
+  if (isTravel()) checkTyping();
+});
 el.hintBtn.addEventListener('click', showHint);
 el.skipBtn.addEventListener('click', skipQuestion);
-el.startBtn.addEventListener('click', startQuiz);
-el.againBtn.addEventListener('click', showStartScreen);
-el.quitBtn.addEventListener('click', showStartScreen);
+el.modeCards.forEach((card) => card.addEventListener('click', () => showSetup(card.dataset.mode)));
+el.backBtn.addEventListener('click', showHome);
+el.startBtn.addEventListener('click', startGame);
+el.againBtn.addEventListener('click', () => showSetup());
+el.homeBtn.addEventListener('click', showHome);
+el.quitBtn.addEventListener('click', () => showSetup());
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && state.screen === 'setup') showHome();
+});
 
 // ── Boot ────────────────────────────────────────────────────────────────
 const view = new GlobeView($('globe'));
@@ -378,6 +526,6 @@ Promise.all([view.whenReady(), view.loadCountries('/data/countries-50m.json'), c
 
     el.loading.classList.add('fade');
     setTimeout(() => el.loading.remove(), 700);
-    showStartScreen();
+    showHome();
   },
 );

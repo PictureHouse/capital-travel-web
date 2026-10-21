@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="theme-color" content="#02040a" />
@@ -95,8 +96,10 @@
         <div class="card-nav">
           <button class="ghost-btn back-btn" id="back-btn"><span aria-hidden="true">←</span> <span data-i18n="back">Back</span></button>
         </div>
-        <div class="card-icon" id="setup-icon"></div>
-        <h1 id="setup-title"></h1>
+        <div class="card-head">
+          <span class="card-icon" id="setup-icon" aria-hidden="true"></span>
+          <h1 id="setup-title"></h1>
+        </div>
         <p class="tagline" id="setup-desc"></p>
         <div class="option-group">
           <div class="option-label" data-i18n="region">Region</div>
@@ -125,8 +128,10 @@
           <div class="option-label" id="list-label"></div>
           <ul id="missed-list"></ul>
         </div>
-        <button class="primary-btn big" id="again-btn" data-i18n="playAgain">Play again</button>
-        <button class="text-btn" id="home-btn" data-i18n="changeMode">Change mode</button>
+        <div class="result-actions">
+          <button class="primary-btn big" id="home-btn" data-i18n="toHome">Home</button>
+          <button class="primary-btn big" id="again-btn" data-i18n="playAgain">Play again</button>
+        </div>
       </div>
     </section>
 

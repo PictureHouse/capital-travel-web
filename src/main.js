@@ -294,11 +294,11 @@ function renderQuestion() {
   if (!country || state.phase === 'idle') return;
   el.flag.textContent = flagEmoji(country.iso2);
   if (isTravel()) {
-    // The city to type, one span per character so typed progress can be shown,
-    // with its name in the other language next to it.
-    const other = state.lang === 'ko' ? 'en' : 'ko';
+    // The city to type, one span per character so typed progress can be shown.
+    // In Korean the English name is shown next to it as well.
     el.questionLabel.textContent = t().travelLabel(country.name[state.lang]);
-    el.countryName.replaceChildren(spellOut(country.capital[state.lang], 'target'), spellOut(country.capital[other], 'target alt'));
+    el.countryName.replaceChildren(spellOut(country.capital[state.lang], 'target'));
+    if (state.lang === 'ko') el.countryName.append(spellOut(country.capital.en, 'target alt'));
     renderTyping();
   } else {
     el.questionLabel.textContent = t().questionLabel;

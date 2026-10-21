@@ -427,22 +427,6 @@ body[data-mode='quiz'] .travel-only {
   gap: 4px;
 }
 
-.text-btn {
-  display: block;
-  width: 100%;
-  margin-top: 6px;
-  padding: 10px;
-  border: 0;
-  background: none;
-  color: var(--muted);
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.text-btn:hover {
-  color: var(--text);
-}
-
 /* ── Home: mode cards ────────────────────────────────────────────────── */
 .home {
   width: min(720px, 100%);
@@ -542,6 +526,28 @@ body[data-mode='quiz'] .travel-only {
 .card-icon {
   font-size: 44px;
   line-height: 1;
+}
+
+/* Setup screen: mode icon and title side by side. */
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 0 0 6px;
+}
+
+.card-head .card-icon {
+  font-size: 30px;
+}
+
+.card-head h1 {
+  margin: 0;
+}
+
+.result-actions {
+  display: flex;
+  gap: 10px;
 }
 
 .card h1 {
@@ -795,6 +801,10 @@ body[data-mode='quiz'] .travel-only {
   }
 
   .card h1 {
+    font-size: 26px;
+  }
+
+  .card-head .card-icon {
     font-size: 26px;
   }
 

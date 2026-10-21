@@ -63,7 +63,7 @@ export const STRINGS = {
     missed: '놓친 문제',
     visited: '여행한 도시',
     playAgain: '다시 하기',
-    changeMode: '모드 선택으로',
+    toHome: '메인으로',
     quit: '그만하기',
     acceptBoth: '한국어·영어 모두 입력 가능',
     travelNote: '한국어·영어 중 편한 이름으로 입력하세요',
@@ -125,10 +125,10 @@ export const STRINGS = {
     missed: 'Missed',
     visited: 'Your route',
     playAgain: 'Play again',
-    changeMode: 'Back to modes',
+    toHome: 'Home',
     quit: 'Quit',
     acceptBoth: 'English or Korean answers accepted',
-    travelNote: 'Type the name in English or Korean, whichever you like',
+    travelNote: 'Type the city name exactly as shown',
   },
 };
 

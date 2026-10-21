@@ -79,3 +79,49 @@ export function shuffle(list) {
 export function flagEmoji(iso2) {
   return String.fromCodePoint(...[...iso2].map((ch) => 0x1f1e6 + ch.charCodeAt(0) - 65));
 }
+
+/**
+ * Travel mode: how far the typed text gets through `target`, ignoring case, accents,
+ * spaces and punctuation. `covered` is the number of leading characters of `target`
+ * matched; `extra` counts typed letters past that point that don't match.
+ */
+export function typedProgress(input, target) {
+  const typed = normalize(input);
+  const chars = [...target];
+  let k = 0;
+  let covered = 0;
+  for (let i = 0; i < chars.length; i++) {
+    const part = normalize(chars[i]);
+    if (!part) continue;
+    if (!typed.startsWith(part, k)) break;
+    k += part.length;
+    covered = i + 1;
+  }
+  return { covered, extra: [...typed.slice(k)].length };
+}
+
+const DEG = Math.PI / 180;
+
+/** Great-circle distance in km between two {lat,lng} points. */
+export function distanceKm(a, b) {
+  const h =
+    Math.sin(((b.lat - a.lat) * DEG) / 2) ** 2 +
+    Math.cos(a.lat * DEG) * Math.cos(b.lat * DEG) * Math.sin(((b.lng - a.lng) * DEG) / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+
+/** Greedy nearest-neighbour tour through `list`, starting from the point `from`. */
+export function nearestRoute(list, from) {
+  const left = [...list];
+  const route = [];
+  let at = from;
+  while (left.length) {
+    let best = 0;
+    for (let i = 1; i < left.length; i++) {
+      if (distanceKm(at, left[i]) < distanceKm(at, left[best])) best = i;
+    }
+    at = left.splice(best, 1)[0];
+    route.push(at);
+  }
+  return route;
+}

@@ -3,8 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌏</text></svg>" />
-    <title>Capital Travel</title>
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#02040a" />
+    <title>수도 여행 · Capital Travel</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -19,16 +22,17 @@
     <!-- Top bar -->
     <header class="topbar">
       <div class="brand">
-        <span class="brand-icon">✈</span>
+        <img class="brand-icon" src="/favicon.svg" alt="" />
         <span class="brand-name" data-i18n="siteName">Capital Travel</span>
       </div>
       <div class="stats hidden" id="stats">
-        <div class="stat"><span class="stat-label" data-i18n="score">Score</span><span class="stat-value" id="score">0</span></div>
+        <div class="stat quiz-only"><span class="stat-label" data-i18n="score">Score</span><span class="stat-value" id="score">0</span></div>
         <div class="stat"><span class="stat-label">#</span><span class="stat-value" id="progress">0 / 0</span></div>
-        <div class="stat"><span class="stat-label" data-i18n="streak">Streak</span><span class="stat-value" id="streak">0</span></div>
+        <div class="stat quiz-only"><span class="stat-label" data-i18n="streak">Streak</span><span class="stat-value" id="streak">0</span></div>
+        <div class="stat travel-only"><span class="stat-label" data-i18n="distance">Distance</span><span class="stat-value" id="distance">0 km</span></div>
       </div>
       <div class="top-actions">
-        <button class="ghost-btn hidden" id="quit-btn" data-i18n="quit">Quit</button>
+        <button class="ghost-btn hidden" id="quit-btn"><span class="quit-icon" aria-hidden="true">✕</span><span class="quit-label" data-i18n="quit">Quit</span></button>
         <div class="lang-toggle" role="group" aria-label="Language">
           <button data-lang="ko">한국어</button>
           <button data-lang="en">EN</button>
@@ -46,48 +50,88 @@
         </div>
       </div>
       <form class="answer-form" id="answer-form" autocomplete="off">
-        <input id="answer" type="text" spellcheck="false" autocapitalize="off" autocomplete="off" />
+        <input id="answer" type="text" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" enterkeyhint="go" />
         <button type="submit" class="primary-btn" id="submit-btn" data-i18n="submit">Enter</button>
       </form>
       <div class="panel-footer">
         <div class="feedback" id="feedback" aria-live="polite"></div>
         <div class="panel-actions">
-          <button class="ghost-btn" id="hint-btn" data-i18n="hint">Hint</button>
+          <button class="ghost-btn quiz-only" id="hint-btn" data-i18n="hint">Hint</button>
           <button class="ghost-btn" id="skip-btn" data-i18n="skip">Skip</button>
         </div>
       </div>
     </section>
 
-    <!-- Start screen -->
-    <section class="overlay hidden" id="start-screen">
+    <!-- Home: pick a mode -->
+    <section class="overlay hidden" id="home-screen">
+      <div class="home">
+        <div class="home-head">
+          <h1 data-i18n="siteName">Capital Travel</h1>
+          <p class="tagline" data-i18n="tagline"></p>
+        </div>
+        <div class="mode-cards">
+          <button class="mode-card" data-mode="travel">
+            <span class="mode-icon" aria-hidden="true">🧳</span>
+            <span class="mode-text">
+              <span class="mode-title" data-i18n="travelMode">Travel mode</span>
+              <span class="mode-desc" data-i18n="travelDesc"></span>
+            </span>
+            <span class="mode-arrow" aria-hidden="true">→</span>
+          </button>
+          <button class="mode-card" data-mode="quiz">
+            <span class="mode-icon" aria-hidden="true">🎯</span>
+            <span class="mode-text">
+              <span class="mode-title" data-i18n="quizMode">Quiz mode</span>
+              <span class="mode-desc" data-i18n="quizDesc"></span>
+            </span>
+            <span class="mode-arrow" aria-hidden="true">→</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Setup: options for the chosen mode -->
+    <section class="overlay hidden" id="setup-screen">
       <div class="card">
-        <div class="card-icon">🌏</div>
-        <h1 data-i18n="siteName">Capital Travel</h1>
-        <p class="tagline" data-i18n="tagline"></p>
+        <div class="card-nav">
+          <button class="ghost-btn back-btn" id="back-btn"><span aria-hidden="true">←</span> <span data-i18n="back">Back</span></button>
+        </div>
+        <div class="card-head">
+          <span class="card-icon" id="setup-icon" aria-hidden="true"></span>
+          <h1 id="setup-title"></h1>
+        </div>
+        <p class="tagline" id="setup-desc"></p>
         <div class="option-group">
           <div class="option-label" data-i18n="region">Region</div>
           <div class="chips" id="region-chips"></div>
         </div>
         <div class="option-group">
-          <div class="option-label" data-i18n="count">Questions</div>
+          <div class="option-label" id="count-label"></div>
           <div class="chips" id="count-chips"></div>
         </div>
-        <button class="primary-btn big" id="start-btn" data-i18n="start">Start</button>
-        <p class="note" data-i18n="acceptBoth"></p>
+        <div class="option-group travel-only">
+          <div class="option-label" data-i18n="route">Route</div>
+          <div class="chips" id="route-chips"></div>
+        </div>
+        <button class="primary-btn big" id="start-btn"></button>
+        <p class="note" id="setup-note"></p>
       </div>
     </section>
 
     <!-- Result screen -->
     <section class="overlay hidden" id="result-screen">
       <div class="card">
-        <div class="card-icon">🏁</div>
-        <h1 data-i18n="finishTitle">Quiz complete!</h1>
+        <div class="card-icon" id="result-icon">🏁</div>
+        <h1 id="result-title"></h1>
         <p class="tagline" id="result-summary"></p>
         <div class="missed hidden" id="missed-wrap">
-          <div class="option-label" data-i18n="missed">Missed</div>
+          <div class="option-label" id="list-label"></div>
           <ul id="missed-list"></ul>
         </div>
-        <button class="primary-btn big" id="again-btn" data-i18n="playAgain">Play again</button>
+        <div class="result-actions">
+          <button class="primary-btn big" id="home-btn" data-i18n="toHome">Home</button>
+          <button class="primary-btn big" id="again-btn" data-i18n="playAgain">Play again</button>
+        </div>
       </div>
     </section>
 

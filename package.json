@@ -1,5 +1,5 @@
 {
-  "name": "capital-city-quiz",
+  "name": "capital-travel",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -9,6 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@vercel/analytics": "^2.0.1",
     "globe.gl": "^2.46.2",
     "three": "^0.186.1",
     "topojson-client": "^3.1.0",

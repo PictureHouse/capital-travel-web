@@ -1,4 +1,4 @@
-# 수도 퀴즈 / Capital City Quiz
+# 수도 여행 / Capital Travel
 
 A capital-city quiz on a 3D globe. The current country is highlighted, an airplane sits at its
 capital, and after each answer the plane takes off and flies a great-circle route to the next

@@ -7,7 +7,7 @@ function wasKo(word) {
 
 export const STRINGS = {
   ko: {
-    siteName: '수도 퀴즈',
+    siteName: '수도 여행',
     tagline: '지구를 날아다니며 세계의 수도를 맞혀보세요',
     loading: '지구를 불러오는 중…',
     region: '지역',
@@ -45,7 +45,7 @@ export const STRINGS = {
     acceptBoth: '한국어·영어 모두 입력 가능',
   },
   en: {
-    siteName: 'Capital City Quiz',
+    siteName: 'Capital Travel',
     tagline: 'Fly around the globe and name the capital of every country',
     loading: 'Loading the globe…',
     region: 'Region',

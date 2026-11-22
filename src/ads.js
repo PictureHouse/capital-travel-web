@@ -1,12 +1,13 @@
 // Google AdSense banner on the home screen.
 //
-// Configure with Vite env vars (e.g. in Vercel → Project → Environment Variables):
-//   VITE_ADSENSE_CLIENT = ca-pub-XXXXXXXXXXXXXXXX   (publisher ID)
-//   VITE_ADSENSE_SLOT   = 1234567890                (display ad unit ID)
-// Without them the banner stays hidden (in `vite dev` a placeholder box shows instead).
+// Production builds use the IDs below; VITE_ADSENSE_CLIENT / VITE_ADSENSE_SLOT override them.
+// `vite dev` shows a placeholder box instead unless those env vars are set.
 
-const CLIENT = import.meta.env.VITE_ADSENSE_CLIENT;
-const SLOT = import.meta.env.VITE_ADSENSE_SLOT;
+const DEFAULT_CLIENT = 'ca-pub-6963505468113267';
+const DEFAULT_SLOT = '5745527441';
+
+const CLIENT = import.meta.env.VITE_ADSENSE_CLIENT || (import.meta.env.PROD ? DEFAULT_CLIENT : '');
+const SLOT = import.meta.env.VITE_ADSENSE_SLOT || (import.meta.env.PROD ? DEFAULT_SLOT : '');
 
 let scriptLoaded = false;
 

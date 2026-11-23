@@ -2,6 +2,12 @@
 //
 // Production builds use the IDs below; VITE_ADSENSE_CLIENT / VITE_ADSENSE_SLOT override them.
 // `vite dev` shows a placeholder box instead unless those env vars are set.
+//
+// ADS_ENABLED switches the banner off entirely: the slot stays hidden and the AdSense script is
+// never loaded. It is off while the site's content is reworked for AdSense review (the site was
+// rejected for "Google-served ads on screens without publisher-content").
+
+const ADS_ENABLED = false;
 
 const DEFAULT_CLIENT = 'ca-pub-6963505468113267';
 const DEFAULT_SLOT = '5745527441';
@@ -26,7 +32,7 @@ function loadScript() {
  * AdSense needs a laid-out width, so a slot inside a `display: none` screen can't be filled.
  */
 export function showAd(slotEl) {
-  if (!slotEl || slotEl.dataset.filled) return;
+  if (!ADS_ENABLED || !slotEl || slotEl.dataset.filled) return;
 
   if (!CLIENT || !SLOT) {
     if (import.meta.env.DEV) {

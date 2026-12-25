@@ -2,9 +2,6 @@ import { COUNTRIES, CONTINENTS } from './data/countries.js';
 import { STRINGS, lookupCountryCode, resolveLanguage, guessLanguageOffline, saveLanguage } from './i18n.js';
 import { checkAnswer, makeHint, shuffle, flagEmoji, typedProgress, distanceKm, nearestRoute } from './quiz.js';
 import { GlobeView } from './globe.js';
-import { inject } from '@vercel/analytics';
-
-inject();
 
 const $ = (id) => document.getElementById(id);
 

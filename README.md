@@ -1,11 +1,10 @@
 # 수도 여행 / Capital Travel
 
 > [!NOTE]
-> **This repository is archived.** The game has moved into another website, and this standalone
-> version is no longer deployed or maintained. The code is kept here for reference.
+> **This repository is archived.** The game is no longer deployed or maintained. The code is kept
+> here for reference.
 >
-> **보관된 저장소입니다.** 게임은 다른 웹사이트의 콘텐츠로 옮겼고, 이 단독 버전은 더 이상 배포하거나
-> 관리하지 않습니다. 코드는 참고용으로 남겨 둡니다.
+> **보관된 저장소입니다.** 더 이상 배포하거나 관리하지 않으며, 코드는 참고용으로 남겨 둡니다.
 
 Travel the world's capitals on a 3D globe. The current country is highlighted, an airplane sits at
 its capital, and after each city the plane takes off and flies a great-circle route to the next
